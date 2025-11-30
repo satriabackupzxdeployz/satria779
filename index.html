@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>babi</title>
+
+<style>
+body{
+    margin:0;
+    padding:0;
+    font-family:Poppins, sans-serif;
+    color:white;
+    background:url('https://files.catbox.moe/rm39wm.jpg') no-repeat center center fixed;
+    background-size:cover;
+}
+
+.overlay{
+    position:fixed;
+    top:0;left:0;
+    width:100%;height:100%;
+    background:rgba(0,0,0,0.65);
+    backdrop-filter:blur(3px);
+    z-index:-1;
+}
+
+section{display:none;padding:20px;margin-top:70px;}
+.active{display:block;}
+
+header{
+    position:fixed;
+    top:0;width:100%;
+    padding:15px;
+    background:rgba(0,0,0,0.7);
+    text-align:center;
+    font-size:22px;
+    color:#b57bff;
+    box-shadow:0 2px 10px rgba(0,0,0,0.7);
+}
+
+.box{
+    background:rgba(26,21,37,0.85);
+    padding:15px;
+    border-radius:15px;
+    border:1px solid #914BFF;
+    margin-bottom:20px;
+}
+
+.btn{
+    width:100%;
+    padding:15px;
+    background:#8b46ff;
+    color:white;
+    border:none;
+    border-radius:10px;
+    font-size:17px;
+    margin-top:10px;
+    cursor:pointer;
+}
+
+input,select{
+    width:100%;
+    padding:14px;
+    border:none;
+    background:rgba(15,11,24,0.8);
+    color:#cbb2ff;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.logo-bug{
+    width:150px;height:150px;
+    border-radius:50%;
+    display:block;
+    margin:auto;
+    border:4px solid #b57bff;
+    margin-bottom:20px;
+}
+
+#loading{text-align:center;display:none;margin-top:20px;}
+.spinner{
+    width:50px;height:50px;
+    border:4px solid #8f5bff;
+    border-top-color:transparent;
+    border-radius:50%;
+    animation:spin 1s linear infinite;
+    margin:auto;
+}
+@keyframes spin{to{transform:rotate(360deg);}}
+
+/* NAV BAWAH */
+nav{
+    position:fixed;
+    bottom:0;width:100%;
+    padding:10px 0;
+    background:rgba(0,0,0,0.85);
+    display:flex;
+    justify-content:space-around;
+    box-shadow:0 -2px 10px rgba(0,0,0,0.7);
+}
+nav a{
+    color:#c8a3ff;
+    text-align:center;
+    text-decoration:none;
+    font-size:14px;
+}
+
+/* POPUP SUCCESS */
+#popupSuccess {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+}
+
+.popup-box {
+    width: 85%;
+    padding: 25px;
+    background: #0a0a0a;
+    border: 2px solid #b12cff;
+    border-radius: 15px;
+    text-align: center;
+    color: #f2b1ff;
+    font-family: monospace;
+}
+
+.popup-title {
+    font-size: 22px;
+    color: #ff6cff;
+    margin-bottom: 10px;
+}
+
+.popup-ok {
+    margin-top: 20px;
+    padding: 12px 25px;
+    border: 2px solid #c54bff;
+    color: #ffb6ff;
+    background: transparent;
+    border-radius: 10px;
+    font-size: 18px;
+}
+
+/* LOGIN OVERLAY */
+#loginScreen {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.85);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+}
+
+.login-card{
+    width: 92%;
+    max-width: 420px;
+    background: rgba(10,8,14,0.95);
+    border-radius: 14px;
+    padding: 20px;
+    border: 1px solid #914BFF;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+}
+
+.login-card h2{
+    text-align:center;
+    color:#ffb8ff;
+    margin-bottom:10px;
+}
+
+.login-card small{ color:#b8a1d9; display:block; text-align:center; margin-bottom:15px; }
+
+/* LOADING VIDEO SCREEN */
+#loginLoading {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.92);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 90;
+    flex-direction: column;
+    padding: 20px;
+}
+#loginLoading video{
+    width: 90%;
+    max-width: 600px;
+    border-radius: 12px;
+    box-shadow: 0 8px 30px rgba(0,0,0,0.6);
+    margin-bottom: 15px;
+}
+#loginLoading p{ color:#e3c3ff; font-size:18px; margin-top:6px; }
+</style>
+</head>
+<body>
+
+<div class="overlay"></div>
+
+<header>𝐅𝐎𝐑𝐍𝐈𝐗𝐄 𝐎𝐅𝐅𝐈𝐂𝐈𝐀𝐋.𝐈𝐃 𝐕𝟏</header>
+
+<!-- LOGIN SCREEN (added) -->
+<div id="loginScreen">
+    <div class="login-card">
+        <h2>Login</h2>
+        <small>Masukkan username & password</small>
+        <input id="loginUser" type="text" placeholder="Username">
+        <input id="loginPass" type="password" placeholder="Password">
+        <button class="btn" onclick="doLogin()">Masuk</button>
+        <p style="text-align:center;color:#bda3d9;margin-top:10px;font-size:13px;">username: <b>?</b> &nbsp; | &nbsp; password: <b>?</b></p>
+    </div>
+</div>
+
+<!-- LOADING VIDEO SCREEN (added) -->
+<div id="loginLoading">
+    <video id="introVideo" preload="auto" playsinline muted>
+        <source src="https://files.catbox.moe/unj7nd.mp4" type="video/mp4">
+        Browser tidak mendukung video.
+    </video>
+    <div class="spinner" style="width:40px;height:40px;border-width:3px;border-color:#b57bff;border-top-color:transparent;"></div>
+    <p>Masuk ke dashboard...</p>
+</div>
+
+<!-- HOME -->
+<section id="home" class="active">
+    <div class="box">
+        <h2>Channel Developer</h2>
+        <a class="btn" href="https://whatsapp.com/channel/0029Vb7CT3fBKfi8SqpKbi1J">Ikuti Developer</a>
+    </div>
+
+    <div class="box">
+        <h2>WELCOME MEMEK</h2>
+        <p>RULESSSSS</p>
+        <ul>
+            <li>DI LARANG SPAM BUG</li>
+            <li>DI LARANG MENJUAL BELI KAN</li>
+            <li>DI LARANG SOK JAGO LUH TUH CUMAN KUMAN</li>
+            <li>PAHAM KONTOL </li>
+            <li>APK BERAKHIR PADA MINGGU</li>
+        </ul>
+    </div>
+</section>
+
+<!-- BUG PAGE -->
+<section id="bug">
+
+    <h2 style="text-align:center;font-size:28px;color:#c59cff;margin-top:10px;">
+        fornixeofficial.id
+    </h2>
+
+    <img src="https://files.catbox.moe/92ufsx.jpg" class="logo-bug">
+
+    <div class="box">
+        <label style="font-size:18px;">𝐍𝐎𝐌𝐎𝐑 𝐓𝐀𝐑𝐆𝐄𝐓 </label>
+        <input id="target" type="number" placeholder="+62xxxxxxxxxx">
+
+        <label style="font-size:18px;">𝐏𝐈𝐋𝐈𝐇 𝐒𝐄𝐑𝐀𝐍𝐆𝐀𝐍</label>
+        <select id="bugMenu">
+            <option>✆𝒅𝒆𝒍𝒂𝒚 𝒊𝒏𝒗𝒊𝒕𝒆</option>
+            <option>✆𝒄𝒓𝒂𝒉𝒔</option>
+            <option>✆𝒇𝒐𝒓𝒏𝒊𝒙𝒆 𝒊𝒐𝒔</option>
+            <option>✆𝒇𝒐𝒓𝒏𝒊𝒙𝒆 𝒂𝒏𝒅𝒓𝒐</option>
+        </select>
+
+        <button class="btn" onclick="sendBug()">𝐒𝐄𝐍𝐃 𝐁𝐔𝐆</button>
+    </div>
+
+    <div id="loading">
+        <div class="spinner"></div>
+        <p>Mengirim...</p>
+    </div>
+
+    <audio id="sound" src="https://files.catbox.moe/7ba99r.mp3"></audio>
+</section>
+
+<!-- TOOLS -->
+<section id="tools">
+    <div class="box">
+        <h2>Download Video TikTok</h2>
+        <input id="tturl" type="text" placeholder="Masukkan URL TikTok">
+        <button class="btn" onclick="downloadTT()">Download</button>
+    </div>
+</section>
+
+<!-- NAV -->
+<nav>
+    <a href="#" onclick="showPage('home')">☠︎<br>𝐇𝐎𝐌𝐄</a>
+    <a href="#" onclick="showPage('bug')">✆<br>𝐖𝐇𝐀𝐓𝐒𝐀𝐏𝐏 </a>
+    <a href="#" onclick="showPage('tools')">✈︎<br>𝐓𝐈𝐊𝐓𝐎𝐊</a>
+</nav>
+
+<!-- POPUP -->
+<div id="popupSuccess">
+    <div class="popup-box">
+        <div class="popup-title">✔ Success</div>
+        <div id="popupText" style="font-size:18px;"></div>
+        <button class="popup-ok" onclick="closePopup()">OK</button>
+    </div>
+</div>
+
+<script>
+/* --- EXISTING NAV / FUNCTIONS (kept intact) --- */
+function showPage(page){
+    document.querySelectorAll("section").forEach(s=>s.classList.remove("active"));
+    document.getElementById(page).classList.add("active");
+}
+
+function sendBug(){
+    let no = document.getElementById("target").value;
+
+    if(no.length < 10){
+        alert("Nomor tidak valid!");
+        return;
+    }
+
+    document.getElementById("loading").style.display="block";
+    document.getElementById("sound").play();
+
+    setTimeout(()=>{
+        document.getElementById("loading").style.display="none";
+
+        document.getElementById("popupText").innerText =
+        `Bug sent to ${no} successfully.`;
+
+        document.getElementById("popupSuccess").style.display = "flex";
+
+    },1500);
+}
+
+function closePopup(){
+    document.getElementById("popupSuccess").style.display = "none";
+}
+
+function downloadTT(){
+    let url = document.getElementById("tturl").value;
+    if(!url.includes("tiktok")){
+        alert("URL tidak valid!");
+        return;
+    }
+    window.open("https://ttsave.app/download?url=" + url, "_blank");
+}
+
+/* --- LOGIN + LOADING (ADDED) --- */
+function doLogin(){
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value.trim();
+
+    if(u === 'hytambetjink' && p === 'memekputih'){
+        // hide login screen, show loading video
+        document.getElementById('loginScreen').style.display = 'none';
+        const load = document.getElementById('loginLoading');
+        const vid = document.getElementById('introVideo');
+
+        load.style.display = 'flex';
+
+        // try to play video (muted to allow autoplay)
+        vid.muted = true;
+        vid.play().catch(()=>{ /* ignore play error */ });
+
+        // when video ends -> hide loading and show dashboard
+        let done = false;
+        vid.addEventListener('ended', function(){
+            if(done) return;
+            done = true;
+            finishLogin();
+        });
+
+        // fallback: if video doesn't end (eg. error), timeout after 3.5s
+        setTimeout(function(){
+            if(done) return;
+            done = true;
+            finishLogin();
+        }, 3500);
+
+    } else {
+        alert('Username atau password lu salah hytam');
+    }
+}
+
+function finishLogin(){
+    // hide loading overlay
+    document.getElementById('loginLoading').style.display = 'none';
+    // ensure home is active (or keep whatever was active)
+    // by default home is active from original file
+    showPage('home');
+}
+
+/* prevent clicking nav before login */
+document.addEventListener('click', function(e){
+    const loginScreen = document.getElementById('loginScreen');
+    if(loginScreen && loginScreen.style.display !== 'none'){
+        // if click inside login card allow, else prevent navigation
+        const card = document.querySelector('.login-card');
+        if(!card.contains(e.target)){
+            e.stopPropagation();
+            e.preventDefault();
+        }
+    }
+}, true);
+
+</script>
+
+</body>
+</html>
